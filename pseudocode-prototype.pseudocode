@@ -1,0 +1,72 @@
+CONSTANTS:
+    VAT_RATE = 0.05
+    DISCOUNT_RATE = 0.10
+    DISCOUNT_THRESHOLD = 60.00
+    MIN_QTY = 1, MAX_QTY = 10
+    MENU_PRICES = [7.00, 8.00, 10.00, 15.00, 3.00, 2.00] 
+
+GLOBALS:
+    subtotal = 0, discount = 0, discounted = 0, vat = 0, total = 0
+
+
+FUNCTION get_price(choice):
+    IF choice is 1..6:
+        RETURN MENU_PRICES[choice]
+    RETURN 0
+
+
+FUNCTION get_quantity(choice):
+    LOOP:
+        PROMPT "quantity for item choice"
+        READ qty
+        IF qty == 0:
+            RETURN 0
+        IF qty < MIN_QTY OR qty > MAX_QTY:
+            PRINT "invalid quantity"
+            CONTINUE loop
+        RETURN qty
+
+
+FUNCTION calc_total():
+    IF subtotal >= DISCOUNT_THRESHOLD:
+        discount = subtotal * DISCOUNT_RATE
+    ELSE:
+        discount = 0
+
+    discounted = subtotal - discount
+    vat = discounted * VAT_RATE
+    total = discounted + vat
+
+
+FUNCTION main():
+    items_ordered = 0
+
+    LOOP:
+        DISPLAY menu
+        PROMPT "item number (0 to finish)"
+        READ choice
+
+        IF choice == 0:
+            BREAK loop
+
+        price = get_price(choice)
+
+        IF price == 0:
+            PRINT "invalid choice"
+            CONTINUE loop
+
+        qty = get_quantity(choice)
+
+        IF qty == 0:
+            CONTINUE loop
+
+        subtotal = subtotal + (price * qty)
+        items_ordered = items_ordered + 1
+        PRINT "added qty x item, subtotal so far"
+
+    IF items_ordered == 0:
+        PRINT "no items ordered"
+        RETURN
+
+    calc_total()
+    PRINT receipt (subtotal, discount if any, discounted, vat, total)

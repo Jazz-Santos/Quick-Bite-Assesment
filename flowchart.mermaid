@@ -1,0 +1,11 @@
+flowchart TD
+    A([Start]) --> B["Display menu → read choice"]
+    B --> C{"choice = 0?"}
+    C -- No --> D{"get_price(choice) = 0?"}
+    D -- Yes --> E["Print: invalid choice"] --> B
+    D -- No --> F["qty = get_quantity(choice)"]
+    F --> G{"qty = 0?"} -- Yes --> B
+    G -- No --> H["subtotal += price × qty<br/>items_ordered += 1"] --> B
+    C -- Yes --> I{"items_ordered = 0?"}
+    I -- Yes --> J["Print: no items ordered"] --> Z([End])
+    I -- No --> K["calc_total:<br/>discount → discounted → vat → total"] --> L["Print receipt"] --> Z
